@@ -18,6 +18,8 @@
  * beyond the first, alpha channels, and encoding.
  */
 
+#include "quirewise/types/status.h"
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -45,32 +47,34 @@ typedef struct QwJp2Image {
 
 uint32_t qwjp2_abi_version(void);
 
-/* Returns 1 when the input looks like a JP2 container or a raw codestream. */
-int qwjp2_probe(const void *data, size_t size);
+/* Returns QW_STATUS_OK when the input looks like a JP2 container or a raw
+ * codestream, QW_STATUS_ERR_FORMAT otherwise. */
+QwStatus qwjp2_probe(const void *data, size_t size);
 
 /*
  * Decodes the first image into `out_image`. On success the caller owns
  * out_image->pixels and must release it with qwjp2_free().
- * Returns 1 on success and 0 on invalid, unsupported, truncated or oversized
- * input. Dimensions are capped (32768 per side, 2,000,000 pixels).
+ * Returns QW_STATUS_OK on success and a negative taxonomy code on invalid,
+ * unsupported, truncated or oversized input. Dimensions are capped (32768 per
+ * side, 2,000,000 pixels).
  */
-int qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image);
+QwStatus qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image);
 
 /*
  * Structural validation only: parses the container and codestream markers
  * without decoding any pixel data. Returns 0 when the stream is coherent and
- * a negative status code otherwise (it keeps the status-code convention the
- * decoder internals use, because fuzzers want to distinguish failure kinds).
+ * a negative QwStatus otherwise, so callers can distinguish failure kinds.
  */
-int qwjp2_validate_structure(const void *data, size_t size);
+QwStatus qwjp2_validate_structure(const void *data, size_t size);
 
 /*
  * Decodes with a resolution reduction (0 = full size, 1 = half, ...), which is
- * how JPEG 2000 delivers lower-resolution proxies. Returns 1 on success with
- * the same ownership contract as qwjp2_decode.
+ * how JPEG 2000 delivers lower-resolution proxies. Returns QwStatus with the
+ * same ownership contract as qwjp2_decode.
  */
-int qwjp2_decode_reduced(const void *data, size_t size,
-                         uint8_t resolution_reduction, QwJp2Image *out_image);
+QwStatus qwjp2_decode_reduced(const void *data, size_t size,
+                              uint8_t resolution_reduction,
+                              QwJp2Image *out_image);
 
 /*
  * Same as qwjp2_decode but returns a status code: 0 on success, and a negative

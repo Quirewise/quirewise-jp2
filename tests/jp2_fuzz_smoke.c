@@ -59,7 +59,7 @@ static uint32_t rng_next(void) {
 
 static void decode_once(const unsigned char *data, size_t size) {
     QwJp2Image image;
-    if (qwjp2_decode(data, size, &image)) {
+    if (qwjp2_decode(data, size, &image) == QW_STATUS_OK) {
         CHECK(image.pixels != NULL, "successful decode returns pixels");
         CHECK(image.width > 0u && image.height > 0u, "decoded dimensions");
         CHECK(image.channels == 1 || image.channels == 3, "channel count");

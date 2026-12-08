@@ -6,7 +6,7 @@
 #include "jp2_packet_progression.h"
 #include "jp2_dwt.h"
 
-#include "internal/qw_status.h"
+#include "quirewise/types/status.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -5359,7 +5359,7 @@ static int qwjp2_process_input(const void *input,
     return QW_STATUS_OK;
 }
 
-int qwjp2_validate_structure(const void *input, size_t size)
+QwStatus qwjp2_validate_structure(const void *input, size_t size)
 {
     return qwjp2_process_input(input, size, NULL);
 }

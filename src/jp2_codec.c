@@ -20,17 +20,19 @@ uint32_t qwjp2_abi_version(void)
     return QUIREWISE_JP2_ABI_VERSION;
 }
 
-int qwjp2_probe(const void *data, size_t size)
+QwStatus qwjp2_probe(const void *data, size_t size)
 {
     const uint8_t *bytes = (const uint8_t *)data;
-    if (!bytes || size < 4u) return 0;
+    if (!bytes || size < 4u) return QW_STATUS_ERR_FORMAT;
     if (size < sizeof(qwjp2_signature) &&
         memcmp(bytes, qwjp2_signature, size) == 0) {
-        return 1;
+        return QW_STATUS_OK;
     }
-    return qwjp2_is_container(bytes, size) ||
-           (bytes[0] == 0xffu && bytes[1] == 0x4fu &&
-            bytes[2] == 0xffu && bytes[3] == 0x51u);
+    if (qwjp2_is_container(bytes, size)) return QW_STATUS_OK;
+    return (bytes[0] == 0xffu && bytes[1] == 0x4fu &&
+            bytes[2] == 0xffu && bytes[3] == 0x51u)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
 }
 
 static int qwjp2_page_to_image(QwJp2Page *page, QwJp2Image *out_image)
@@ -62,7 +64,7 @@ static int qwjp2_decode_impl(const void *data, size_t size,
     }
     memset(out_image, 0, sizeof(*out_image));
     memset(&page, 0, sizeof(page));
-    if (!qwjp2_probe(bytes, size)) {
+    if (qwjp2_probe(bytes, size) != QW_STATUS_OK) {
         return QW_STATUS_ERR_FORMAT;
     }
     rc = resolution_reduction == 0u
@@ -79,21 +81,16 @@ static int qwjp2_decode_impl(const void *data, size_t size,
     return QW_STATUS_OK;
 }
 
-int qwjp2_decode_status(const void *data, size_t size, QwJp2Image *out_image)
+QwStatus qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image)
 {
     return qwjp2_decode_impl(data, size, 0u, out_image);
 }
 
-int qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image)
+QwStatus qwjp2_decode_reduced(const void *data, size_t size,
+                              uint8_t resolution_reduction,
+                              QwJp2Image *out_image)
 {
-    return qwjp2_decode_impl(data, size, 0u, out_image) == QW_STATUS_OK;
-}
-
-int qwjp2_decode_reduced(const void *data, size_t size,
-                         uint8_t resolution_reduction, QwJp2Image *out_image)
-{
-    return qwjp2_decode_impl(data, size, resolution_reduction, out_image) ==
-           QW_STATUS_OK;
+    return qwjp2_decode_impl(data, size, resolution_reduction, out_image);
 }
 
 void qwjp2_free(QwJp2Image *image)
