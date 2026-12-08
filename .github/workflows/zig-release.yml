@@ -1,0 +1,95 @@
+name: zig-release
+
+# Cross-compiles the jp2cmd command line tool with Zig for the published
+# targets. A `v*` tag also creates a GitHub Release with the zips attached.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  ZIG_VERSION: "0.17.1"
+  DEFLATE_REPO: https://github.com/Quirewise/quirewise-deflate.git
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the Deflate sibling sources
+        run: git clone --depth 1 "$DEFLATE_REPO" workspace/quirewise-deflate
+
+      - name: Install Zig
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" \
+            -o zig.tar.xz
+          tar -xJf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Build matrix
+        run: |
+          set -euo pipefail
+          build() {
+            target="$1"; name="$2"; ext="$3"
+            zig cc -target "$target" -O2 -std=c11 \
+              -Iinclude -Isrc -Iworkspace/quirewise-deflate/include \
+              src/jp2_codec.c src/jp2_parser.c src/jp2_packet_progression.c src/jp2_packet_header.c src/jp2_tier1_decoder.c src/jp2_tier1_model.c src/jp2_dwt.c src/jp2_packet_body.c src/jp2_mq.c src/jp2_packed_headers.c tools/jp2tool.c \
+              workspace/quirewise-deflate/src/inflate.c \
+              workspace/quirewise-deflate/src/deflate_encode.c \
+              workspace/quirewise-deflate/src/zlib_stored.c \
+              workspace/quirewise-deflate/src/checksum.c \
+              -o "jp2cmd$ext"
+            mkdir -p "out-$name"
+            cp "jp2cmd$ext" "out-$name/"
+            cp LICENSE README.md "out-$name/"
+          }
+          build x86_64-linux-musl linux-x64 ""
+          build aarch64-linux-musl linux-arm64 ""
+          build arm-linux-musleabihf linux-armv7 ""
+          build riscv64-linux-musl linux-riscv64 ""
+          build x86_64-windows-gnu win-x64 .exe
+          build aarch64-windows-gnu win-arm64 .exe
+          build x86_64-macos macos-x64 ""
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp2cmd-all
+          path: out-*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: cli
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          for dir in artifacts/jp2cmd-all/out-*; do
+            platform="${dir#artifacts/jp2cmd-all/out-}"
+            (cd "$dir" && zip -9 -r "../../dist/jp2cmd-${version}-${platform}.zip" .)
+          done
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
