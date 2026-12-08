@@ -35,28 +35,12 @@ QwStatus qwjp2_probe(const void *data, size_t size)
                : QW_STATUS_ERR_FORMAT;
 }
 
-static int qwjp2_page_to_image(QwJp2Page *page, QwJp2Image *out_image)
-{
-    if (page->data == NULL || page->width == 0u || page->height == 0u) {
-        free(page->data);
-        return 0;
-    }
-    out_image->pixels = page->data;
-    out_image->size = page->size;
-    out_image->width = page->width;
-    out_image->height = page->height;
-    out_image->channels = page->kind == QWJP2_PAGE_RGB24
-                              ? QWJP2_CHANNELS_RGB24
-                              : QWJP2_CHANNELS_GRAY8;
-    return 1;
-}
-
 static int qwjp2_decode_impl(const void *data, size_t size,
                             uint8_t resolution_reduction,
-                            QwJp2Image *out_image)
+                            QwPageImage *out_image)
 {
     const uint8_t *bytes = (const uint8_t *)data;
-    QwJp2Page page;
+    QwPageImage page;
     int rc;
 
     if (bytes == NULL || size == 0u || out_image == NULL) {
@@ -72,30 +56,32 @@ static int qwjp2_decode_impl(const void *data, size_t size,
              : qwjp2_decode_internal_gray8_reduced(bytes, size,
                                                    resolution_reduction, &page);
     if (rc != QW_STATUS_OK) {
-        free(page.data);
+        free((void *)page.data);
         return rc;
     }
-    if (!qwjp2_page_to_image(&page, out_image)) {
+    if (page.data == NULL || page.width == 0u || page.height == 0u) {
+        free((void *)page.data);
         return QW_STATUS_ERR_DECODE;
     }
+    *out_image = page;
     return QW_STATUS_OK;
 }
 
-QwStatus qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image)
+QwStatus qwjp2_decode(const void *data, size_t size, QwPageImage *out_image)
 {
     return qwjp2_decode_impl(data, size, 0u, out_image);
 }
 
 QwStatus qwjp2_decode_reduced(const void *data, size_t size,
                               uint8_t resolution_reduction,
-                              QwJp2Image *out_image)
+                              QwPageImage *out_image)
 {
     return qwjp2_decode_impl(data, size, resolution_reduction, out_image);
 }
 
-void qwjp2_free(QwJp2Image *image)
+void qwjp2_free(QwPageImage *image)
 {
     if (image == NULL) return;
-    free(image->pixels);
+    free((void *)image->data);
     memset(image, 0, sizeof(*image));
 }

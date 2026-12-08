@@ -18,6 +18,7 @@
  * beyond the first, alpha channels, and encoding.
  */
 
+#include "quirewise/types/page.h"
 #include "quirewise/types/status.h"
 
 #include <stddef.h>
@@ -28,22 +29,7 @@ extern "C" {
 #endif
 
 /* Bumped only for ABI-incompatible changes to the declarations below. */
-#define QUIREWISE_JP2_ABI_VERSION 1u
-
-/* Pixel layout of a decoded image. */
-enum {
-    QWJP2_CHANNELS_GRAY8 = 1,
-    QWJP2_CHANNELS_RGB24 = 3
-};
-
-/* Decoded image. `pixels` is malloc-owned and released with qwjp2_free(). */
-typedef struct QwJp2Image {
-    uint8_t *pixels;
-    size_t size;     /* bytes in `pixels` */
-    uint32_t width;
-    uint32_t height;
-    int channels;    /* 1 or 3 */
-} QwJp2Image;
+#define QUIREWISE_JP2_ABI_VERSION 2u
 
 uint32_t qwjp2_abi_version(void);
 
@@ -53,12 +39,12 @@ QwStatus qwjp2_probe(const void *data, size_t size);
 
 /*
  * Decodes the first image into `out_image`. On success the caller owns
- * out_image->pixels and must release it with qwjp2_free().
+ * out_image->data and must release it with qwjp2_free().
  * Returns QW_STATUS_OK on success and a negative taxonomy code on invalid,
  * unsupported, truncated or oversized input. Dimensions are capped (32768 per
  * side, 2,000,000 pixels).
  */
-QwStatus qwjp2_decode(const void *data, size_t size, QwJp2Image *out_image);
+QwStatus qwjp2_decode(const void *data, size_t size, QwPageImage *out_image);
 
 /*
  * Structural validation only: parses the container and codestream markers
@@ -74,18 +60,18 @@ QwStatus qwjp2_validate_structure(const void *data, size_t size);
  */
 QwStatus qwjp2_decode_reduced(const void *data, size_t size,
                               uint8_t resolution_reduction,
-                              QwJp2Image *out_image);
+                              QwPageImage *out_image);
 
 /*
  * Same as qwjp2_decode but returns a status code: 0 on success, and a negative
  * code that distinguishes invalid/unsupported input from resource-limit
  * rejections (which callers may want to report differently).
  */
-int qwjp2_decode_status(const void *data, size_t size, QwJp2Image *out_image);
+int qwjp2_decode_status(const void *data, size_t size, QwPageImage *out_image);
 
 /* Releases an image returned by qwjp2_decode or qwjp2_decode_reduced.
  * Zeroes the struct. */
-void qwjp2_free(QwJp2Image *image);
+void qwjp2_free(QwPageImage *image);
 
 #ifdef __cplusplus
 }

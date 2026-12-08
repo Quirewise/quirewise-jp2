@@ -5367,7 +5367,7 @@ QwStatus qwjp2_validate_structure(const void *input, size_t size)
 int qwjp2_decode_internal_gray8_reduced(const void *input,
                                          size_t size,
                                          uint8_t resolution_reduction,
-                                         QwJp2Page *out_page)
+                                         QwPageImage *out_page)
 {
     QwJp2InternalDecodeContext context = {0};
     size_t output_size;
@@ -5388,7 +5388,7 @@ int qwjp2_decode_internal_gray8_reduced(const void *input,
             out_page->data = context.pixels;
             out_page->size = output_size;
             out_page->kind = context.output_channels == 3u
-                ? QWJP2_PAGE_RGB24 : QWJP2_PAGE_GRAY8;
+                ? QW_PAGE_IMAGE_RGB24 : QW_PAGE_IMAGE_GRAY8;
             out_page->width = context.width;
             out_page->height = context.height;
             context.pixels = NULL;
@@ -5400,7 +5400,7 @@ int qwjp2_decode_internal_gray8_reduced(const void *input,
 
 int qwjp2_decode_internal_gray8(const void *input,
                                  size_t size,
-                                 QwJp2Page *out_page)
+                                 QwPageImage *out_page)
 {
     return qwjp2_decode_internal_gray8_reduced(input, size, 0u, out_page);
 }

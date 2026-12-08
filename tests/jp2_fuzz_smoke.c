@@ -58,17 +58,20 @@ static uint32_t rng_next(void) {
 }
 
 static void decode_once(const unsigned char *data, size_t size) {
-    QwJp2Image image;
+    QwPageImage image;
     if (qwjp2_decode(data, size, &image) == QW_STATUS_OK) {
-        CHECK(image.pixels != NULL, "successful decode returns pixels");
+        CHECK(image.data != NULL, "successful decode returns pixels");
         CHECK(image.width > 0u && image.height > 0u, "decoded dimensions");
-        CHECK(image.channels == 1 || image.channels == 3, "channel count");
-        CHECK(image.size == (size_t)image.width * image.height *
-                                 (size_t)image.channels,
+        CHECK(image.kind == QW_PAGE_IMAGE_GRAY8 ||
+              image.kind == QW_PAGE_IMAGE_RGB24,
+          "channel count");
+        CHECK(image.size ==
+                  (size_t)image.width * image.height *
+                      (image.kind == QW_PAGE_IMAGE_RGB24 ? 3u : 1u),
               "pixel buffer size matches dimensions");
         qwjp2_free(&image);
     } else {
-        CHECK(image.pixels == NULL, "failed decode returns no pixels");
+        CHECK(image.data == NULL, "failed decode returns no pixels");
     }
 }
 

@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     if (argc == 3 && strcmp(argv[1], "info") == 0) {
         size_t size = 0;
         unsigned char *data = read_all(argv[2], &size);
-        QwJp2Image image;
+        QwPageImage image;
         if (data == NULL) {
             fprintf(stderr, "jp2cmd: cannot read %s\n", argv[2]);
             return JP2_EXIT_IO;
@@ -67,7 +67,8 @@ int main(int argc, char **argv) {
             fprintf(stderr, "jp2cmd: cannot decode %s\n", argv[2]);
             return JP2_EXIT_FORMAT;
         }
-        printf("%u %u %d\n", image.width, image.height, image.channels);
+        printf("%u %u %d\n", image.width, image.height,
+               image.kind == QW_PAGE_IMAGE_RGB24 ? 3 : 1);
         qwjp2_free(&image);
         free(data);
         return JP2_EXIT_OK;
@@ -75,7 +76,7 @@ int main(int argc, char **argv) {
     if (argc == 4 && strcmp(argv[1], "decode") == 0) {
         size_t size = 0;
         unsigned char *data = read_all(argv[2], &size);
-        QwJp2Image image;
+        QwPageImage image;
         char header[64];
         size_t header_size;
         FILE *out;
@@ -91,14 +92,14 @@ int main(int argc, char **argv) {
         free(data);
         header_size = (size_t)snprintf(
             header, sizeof(header), "P%c\n%u %u\n255\n",
-            image.channels == 3 ? '6' : '5', image.width, image.height);
+            image.kind == 3 ? '6' : '5', image.width, image.height);
         out = fopen(argv[3], "wb");
         if (out == NULL) {
             qwjp2_free(&image);
             return JP2_EXIT_IO;
         }
         if (fwrite(header, 1, header_size, out) != header_size ||
-            fwrite(image.pixels, 1, image.size, out) != image.size ||
+            fwrite(image.data, 1, image.size, out) != image.size ||
             fclose(out) != 0) {
             qwjp2_free(&image);
             fprintf(stderr, "jp2cmd: write failed\n");
