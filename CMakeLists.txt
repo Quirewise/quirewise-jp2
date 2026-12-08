@@ -17,6 +17,14 @@ else()
     set(QW_LIBRARY_TYPE STATIC)
 endif()
 
+if(NOT TARGET Quirewise::Types)
+    if(QUIREWISE_TYPES_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_TYPES_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-types")
+    else()
+        find_package(QuirewiseTypes CONFIG REQUIRED)
+    endif()
+endif()
+
 add_library(quirewise_jp2 ${QW_LIBRARY_TYPE}
     src/jp2_codec.c
     src/jp2_parser.c
@@ -35,6 +43,7 @@ set_target_properties(quirewise_jp2 PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     C_STANDARD 11
     C_STANDARD_REQUIRED ON)
+target_link_libraries(quirewise_jp2 PUBLIC Quirewise::Types)
 target_compile_features(quirewise_jp2 PUBLIC c_std_11)
 target_include_directories(quirewise_jp2
     PUBLIC
