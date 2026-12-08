@@ -43,9 +43,14 @@ target_include_directories(quirewise_jp2
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/internal")
-set_source_files_properties(
-    src/jp2_parser.c src/jp2_packet_header.c src/jp2_packet_progression.c
-    PROPERTIES COMPILE_OPTIONS "-Wno-type-limits")
+# The marker parsers contain deliberate 32-bit overflow guards that the
+# compiler can prove dead on 64-bit; silence that one diagnostic, and only for
+# GCC/Clang (MSVC would reject the flag).
+if(NOT MSVC)
+    set_source_files_properties(
+        src/jp2_parser.c src/jp2_packet_header.c src/jp2_packet_progression.c
+        PROPERTIES COMPILE_OPTIONS "-Wno-type-limits")
+endif()
 
 if(MSVC)
     target_compile_options(quirewise_jp2 PRIVATE /W4)
