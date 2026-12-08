@@ -84,7 +84,7 @@ jobs:
           mkdir -p dist
           for dir in artifacts/jp2cmd-all/out-*; do
             platform="${dir#artifacts/jp2cmd-all/out-}"
-            (cd "$dir" && zip -9 -r "../../dist/jp2cmd-${version}-${platform}.zip" .)
+            (cd "$dir" && zip -9 -r "../../../dist/jp2cmd-${version}-${platform}.zip" .)
           done
           (cd dist && sha256sum *.zip > SHA256SUMS)
 
