@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 - 2026-12-10
+
+- Alpha channels: a JP2 container whose channel definition (cdef) declares a
+  colour/alpha layout now decodes to RGBA32 instead of compositing alpha
+  over white. Adds jp2_alpha_test and an alpha fixture. Consumers that only
+  understand RGB24 need to handle the new kind.
+
+
 All notable changes to this project are documented here. The format follows
 Keep a Changelog and the project adheres to Semantic Versioning.
 

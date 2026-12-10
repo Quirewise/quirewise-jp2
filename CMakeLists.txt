@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseJp2 VERSION 0.9.0 LANGUAGES C)
+project(QuirewiseJp2 VERSION 0.10.0 LANGUAGES C)
 
 # Quirewise JP2: a standalone JPEG 2000 (ISO/IEC 15444-1) decoder with no
 # dependencies. Standalone package; the PDF reader calls it directly.
@@ -117,7 +117,8 @@ if(BUILD_TESTING)
             ENVIRONMENT "QW_JP2_DATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/data/jp2")
     endfunction()
 
-    qw_jp2_test(quirewise_jp2_mq_test tests/jp2_mq_test.c)
+    qw_jp2_test(quirewise_jp2_alpha_test tests/jp2_alpha_test.c)
+qw_jp2_test(quirewise_jp2_mq_test tests/jp2_mq_test.c)
     qw_jp2_test(quirewise_jp2_dwt_test tests/jp2_dwt_test.c)
     qw_jp2_test(quirewise_jp2_tier1_model_test tests/jp2_tier1_model_test.c)
     qw_jp2_test(quirewise_jp2_tier1_decoder_test tests/jp2_tier1_decoder_test.c)

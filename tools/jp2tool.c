@@ -62,13 +62,18 @@ int main(int argc, char **argv) {
             fprintf(stderr, "jp2cmd: cannot read %s\n", argv[2]);
             return JP2_EXIT_IO;
         }
-        if (qwjp2_decode(data, size, &image) != QW_STATUS_OK) {
-            free(data);
-            fprintf(stderr, "jp2cmd: cannot decode %s\n", argv[2]);
-            return JP2_EXIT_FORMAT;
+        {
+            QwStatus st = qwjp2_decode(data, size, &image);
+            if (st != QW_STATUS_OK) {
+                free(data);
+                fprintf(stderr, "jp2cmd: cannot decode %s (%d)\n", argv[2], (int)st);
+                return JP2_EXIT_FORMAT;
+            }
         }
         printf("%u %u %d\n", image.width, image.height,
-               image.kind == QW_PAGE_IMAGE_RGB24 ? 3 : 1);
+               image.kind == QW_PAGE_IMAGE_RGBA32
+                   ? 4
+                   : (image.kind == QW_PAGE_IMAGE_RGB24 ? 3 : 1));
         qwjp2_free(&image);
         free(data);
         return JP2_EXIT_OK;

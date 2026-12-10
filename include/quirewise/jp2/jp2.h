@@ -11,11 +11,12 @@
  * codestream (SOC marker). The decoder covers the tile/partition layout,
  * packet headers (LRCP, RLCP, RPCL, PCRL, CPRL progressions, precincts,
  * packed headers), tier-1 MQ arithmetic decoding, and the 5/3 and 9/7 wavelet
- * transforms, producing 8-bit grayscale or RGB24.
+ * transforms, producing 8-bit grayscale, RGB24, or RGBA32 when the
+ * container's channel definition declares an alpha channel.
  *
  * Not provided: the JP2 compositing/colour management layers (ICC, palette,
  * channel definitions beyond the common ones), multiple resolution levels
- * beyond the first, alpha channels, and encoding.
+ * beyond the first, and encoding.
  */
 
 #include "quirewise/types/page.h"

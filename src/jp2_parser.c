@@ -200,7 +200,9 @@ static int qwjp2_internal_decode_context_init(
         context->pixel_count > SIZE_MAX - 7u) {
         return QW_STATUS_ERR_RESOURCE_LIMIT;
     }
-    output_channels = context->output_channels == 3u ? 3u : 1u;
+    output_channels = context->output_channels == 4u
+                          ? 4u
+                          : (context->output_channels == 3u ? 3u : 1u);
     if (!qwjp2_checked_size_mul(context->pixel_count,
                              (size_t)output_channels, &output_bytes)) {
         return QW_STATUS_ERR_RESOURCE_LIMIT;
@@ -560,7 +562,7 @@ static int qwjp2_internal_rgb_context_init(
            sizeof(context->component_x_sampling));
     memcpy(context->component_y_sampling, resolved_component_y_sampling,
            sizeof(context->component_y_sampling));
-    context->output_channels = 3u;
+    context->output_channels = alpha_channel_type != 0u ? 4u : 3u;
     context->rgb_mosaic_output_mode = (uint8_t)rgb_mosaic_mode;
 
     for (uint16_t i = 0u; i < component_count; ++i) {
@@ -3303,21 +3305,6 @@ static int qwjp2_internal_sycc_to_rgb8(double y_centered,
     return 1;
 }
 
-static uint8_t qwjp2_internal_composite_alpha(uint8_t color,
-                                               uint8_t alpha,
-                                               uint8_t alpha_channel_type)
-{
-    if (alpha_channel_type == 1u) {
-        return (uint8_t)(((uint32_t)color * alpha +
-                          255u * (255u - alpha) + 127u) / 255u);
-    }
-    if (alpha_channel_type == 2u) {
-        unsigned composite = (unsigned)color + (255u - alpha);
-        return (uint8_t)(composite > 255u ? 255u : composite);
-    }
-    return color;
-}
-
 static int qwjp2_internal_decode_finish_rgb(
     QwJp2InternalDecodeContext *context)
 {
@@ -3331,7 +3318,9 @@ static int qwjp2_internal_decode_finish_rgb(
         if (!context->initialized || !context->component_contexts ||
             (context->component_context_count != 3u &&
              context->component_context_count != 4u) ||
-            context->output_channels != 3u || !context->pixels ||
+            (context->output_channels != 3u &&
+             context->output_channels != 4u) ||
+            !context->pixels ||
             !context->coverage ||
             context->covered_count != context->pixel_count) {
             return QW_STATUS_ERR_FORMAT;
@@ -3340,13 +3329,17 @@ static int qwjp2_internal_decode_finish_rgb(
     }
     if (!context || (context->component_context_count != 3u &&
                      context->component_context_count != 4u) ||
-        !context->component_contexts || context->output_channels != 3u ||
+        !context->component_contexts ||
+        (context->output_channels != 3u &&
+         context->output_channels != 4u) ||
         (context->component_context_count == 3u &&
          context->alpha_channel_type != 0u) ||
         (context->component_context_count == 4u &&
          context->alpha_channel_type != 1u &&
          context->alpha_channel_type != 2u) ||
-        !qwjp2_checked_size_mul(context->pixel_count, 3u, &output_size)) {
+        !qwjp2_checked_size_mul(context->pixel_count,
+                                context->alpha_channel_type != 0u ? 4u : 3u,
+                                &output_size)) {
         return QW_STATUS_ERR_FORMAT;
     }
     component_count = context->component_context_count;
@@ -3501,12 +3494,16 @@ static int qwjp2_internal_decode_finish_rgb(
                 blue8 = qwjp2_internal_signed_sample_to_u8(
                     blue, components[2]->precision);
             }
-            pixels[3u * i] = qwjp2_internal_composite_alpha(
-                red8, alpha8, context->alpha_channel_type);
-            pixels[3u * i + 1u] = qwjp2_internal_composite_alpha(
-                green8, alpha8, context->alpha_channel_type);
-            pixels[3u * i + 2u] = qwjp2_internal_composite_alpha(
-                blue8, alpha8, context->alpha_channel_type);
+            if (context->alpha_channel_type != 0u) {
+                pixels[4u * i] = red8;
+                pixels[4u * i + 1u] = green8;
+                pixels[4u * i + 2u] = blue8;
+                pixels[4u * i + 3u] = alpha8;
+            } else {
+                pixels[3u * i] = red8;
+                pixels[3u * i + 1u] = green8;
+                pixels[3u * i + 2u] = blue8;
+            }
         }
     } else if (context->wavelet_transform == 0u) {
         const double *first =
@@ -3580,12 +3577,16 @@ static int qwjp2_internal_decode_finish_rgb(
             alpha8 = alpha
                 ? qwjp2_internal_float_sample_to_u8(
                       alpha[alpha_index], alpha_component->precision) : 255u;
-            pixels[3u * i] = qwjp2_internal_composite_alpha(
-                red8, alpha8, context->alpha_channel_type);
-            pixels[3u * i + 1u] = qwjp2_internal_composite_alpha(
-                green8, alpha8, context->alpha_channel_type);
-            pixels[3u * i + 2u] = qwjp2_internal_composite_alpha(
-                blue8, alpha8, context->alpha_channel_type);
+            if (context->alpha_channel_type != 0u) {
+                pixels[4u * i] = red8;
+                pixels[4u * i + 1u] = green8;
+                pixels[4u * i + 2u] = blue8;
+                pixels[4u * i + 3u] = alpha8;
+            } else {
+                pixels[3u * i] = red8;
+                pixels[3u * i + 1u] = green8;
+                pixels[3u * i + 2u] = blue8;
+            }
         }
     } else {
         free(pixels);
@@ -3615,7 +3616,9 @@ static int qwjp2_internal_decode_finish(
     rc = qwjp2_internal_decode_finish_component(context);
     if (rc != QW_STATUS_OK) return rc;
 
-    output_channels = context->output_channels == 3u ? 3u : 1u;
+    output_channels = context->output_channels == 4u
+                          ? 4u
+                          : (context->output_channels == 3u ? 3u : 1u);
     if (!qwjp2_checked_size_mul(context->pixel_count,
                              (size_t)output_channels, &output_bytes)) {
         return QW_STATUS_ERR_RESOURCE_LIMIT;
@@ -5379,7 +5382,8 @@ int qwjp2_decode_internal_gray8_reduced(const void *input,
     rc = qwjp2_process_input(input, size, &context);
     if (rc == QW_STATUS_OK) {
         if (!context.pixels || !context.initialized ||
-            (context.output_channels != 1u && context.output_channels != 3u) ||
+            (context.output_channels != 1u && context.output_channels != 3u &&
+             context.output_channels != 4u) ||
             !qwjp2_checked_size_mul(context.pixel_count,
                                  (size_t)context.output_channels,
                                  &output_size)) {
@@ -5387,8 +5391,13 @@ int qwjp2_decode_internal_gray8_reduced(const void *input,
         } else {
             out_page->data = context.pixels;
             out_page->size = output_size;
-            out_page->kind = context.output_channels == 3u
-                ? QW_PAGE_IMAGE_RGB24 : QW_PAGE_IMAGE_GRAY8;
+            if (context.output_channels == 4u) {
+                out_page->kind = QW_PAGE_IMAGE_RGBA32;
+            } else if (context.output_channels == 3u) {
+                out_page->kind = QW_PAGE_IMAGE_RGB24;
+            } else {
+                out_page->kind = QW_PAGE_IMAGE_GRAY8;
+            }
             out_page->width = context.width;
             out_page->height = context.height;
             context.pixels = NULL;
