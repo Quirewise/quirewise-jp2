@@ -403,6 +403,7 @@ static int qwjp2_internal_rgb_context_init(
          (component_y_sampling == NULL)) ||
         (component_count != 3u && component_count != 4u) ||
         (component_count == 3u && alpha_channel_type != 0u) ||
+        (component_count == 4u && alpha_channel_type == 0u) ||
         (component_count == 4u &&
          alpha_channel_type != 1u && alpha_channel_type != 2u) ||
         (rgb_mosaic_mode != 0 && rgb_mosaic_mode != 1) ||

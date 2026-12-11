@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 - 2026-12-11
+
+- A four-component codestream without an alpha channel (the shape a
+  CMYK JPEG2000 has) is now rejected with QW_STATUS_ERR_UNSUPPORTED at
+  the colour-model check instead of QW_STATUS_ERR_INVALID_ARGUMENT, so
+  callers can classify it as an unsupported feature rather than bad
+  input. The decoder itself still supports Y8/RGB24/RGBA32 only.
+
+
 ## 0.11.0 - 2026-12-11
 
 - Implement qwjp2_decode_status(), which the public header declared but no
