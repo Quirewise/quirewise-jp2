@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 - 2026-12-11
+
+- Add the cmyk_4comp_8x8.j2k fixture (SIZ 4 components, no alpha, COD/QCD/
+  SOT) and assert that both qwjp2_decode and qwjp2_decode_status report
+  QW_STATUS_ERR_UNSUPPORTED, locking the CMYK-shape error code.
+
+
 ## 0.12.0 - 2026-12-11
 
 - A four-component codestream without an alpha channel (the shape a

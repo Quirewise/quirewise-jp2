@@ -83,6 +83,26 @@ int main(void) {
           "decode_status rejects a NULL buffer");
 
     free(data);
+
+    /* A four-component codestream without an alpha channel is the shape a
+     * CMYK JPEG2000 has. The decoder supports Y8/RGB24/RGBA32 only, so this
+     * must be reported as UNSUPPORTED, not as malformed input. */
+    snprintf(path, sizeof(path), "%s/cmyk_4comp_8x8.j2k", dir);
+    data = read_file(path, &size);
+    check(data != NULL, "cmyk fixture opens");
+    if (data != NULL) {
+        check(qwjp2_probe(data, size) == QW_STATUS_OK,
+              "cmyk codestream probes as JPEG2000");
+        memset(&image, 0, sizeof(image));
+        check(qwjp2_decode_status(data, size, &image) ==
+                  QW_STATUS_ERR_UNSUPPORTED,
+              "4-component CMYK-shaped codestream reports UNSUPPORTED");
+        check(qwjp2_decode(data, size, &image) ==
+                  QW_STATUS_ERR_UNSUPPORTED,
+              "qwjp2_decode reports UNSUPPORTED for CMYK shape");
+        free(data);
+    }
+
     if (failures != 0) {
         fprintf(stderr, "jp2_alpha_test: %d failure(s)\n", failures);
         return 1;
