@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseJp2 VERSION 0.10.0 LANGUAGES C)
+project(QuirewiseJp2 VERSION 0.11.0 LANGUAGES C)
 
 # Quirewise JP2: a standalone JPEG 2000 (ISO/IEC 15444-1) decoder with no
 # dependencies. Standalone package; the PDF reader calls it directly.

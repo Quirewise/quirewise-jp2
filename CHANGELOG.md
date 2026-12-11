@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 - 2026-12-11
+
+- Implement qwjp2_decode_status(), which the public header declared but no
+  translation unit defined (consumers got a link error). Covered by the
+  alpha test for success, truncation and NULL input.
+
+
 ## 0.10.0 - 2026-12-10
 
 - Alpha channels: a JP2 container whose channel definition (cdef) declares a

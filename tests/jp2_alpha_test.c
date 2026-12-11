@@ -70,6 +70,18 @@ int main(void) {
         check(last[3] == 64u, "bottom-right alpha is translucent");
     }
     qwjp2_free(&image);
+
+    memset(&image, 0, sizeof(image));
+    check(qwjp2_decode_status(data, size, &image) == 0,
+          "decode_status reports 0 for a decodable codestream");
+    check(image.kind == QW_PAGE_IMAGE_RGBA32, "decode_status keeps the kind");
+    qwjp2_free(&image);
+
+    check(qwjp2_decode_status(data, 2u, &image) != 0,
+          "decode_status rejects a truncated codestream");
+    check(qwjp2_decode_status(NULL, size, &image) != 0,
+          "decode_status rejects a NULL buffer");
+
     free(data);
     if (failures != 0) {
         fprintf(stderr, "jp2_alpha_test: %d failure(s)\n", failures);

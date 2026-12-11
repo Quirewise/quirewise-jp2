@@ -79,6 +79,11 @@ QwStatus qwjp2_decode_reduced(const void *data, size_t size,
     return qwjp2_decode_impl(data, size, resolution_reduction, out_image);
 }
 
+int qwjp2_decode_status(const void *data, size_t size, QwPageImage *out_image)
+{
+    return qwjp2_decode_impl(data, size, 0u, out_image);
+}
+
 void qwjp2_free(QwPageImage *image)
 {
     if (image == NULL) return;
