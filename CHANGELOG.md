@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 - 2026-12-14
+
+- Decode baseline JP2 images that also list JPX compatibility brands.
+  A JPX major brand still reports unsupported. The regression test checks
+  that the extra compatibility entries preserve the decoded pixels.
+
 ## 0.13.0 - 2026-12-11
 
 - Add the cmyk_4comp_8x8.j2k fixture (SIZ 4 components, no alpha, COD/QCD/

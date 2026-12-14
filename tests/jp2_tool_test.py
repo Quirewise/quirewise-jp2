@@ -79,6 +79,21 @@ def main() -> int:
                 check(decoded.read_bytes() == expected.read_bytes(),
                       "decode matches the reference PPM")
 
+            original = sample.read_bytes()
+            length = int.from_bytes(original[12:16], "big")
+            end = 12 + length
+            compatible = (original[:12] + (length + 8).to_bytes(4, "big")
+                          + original[16:end] + b"jpxbjpx " + original[end:])
+            variant = work / "compatible.jp2"
+            variant.write_bytes(compatible)
+            output = work / "compatible.pnm"
+            check(run(tool, "decode", str(variant), str(output)).returncode == 0
+                  and output.read_bytes() == decoded.read_bytes(),
+                  "additional JPX compatibility brands preserve JP2 pixels")
+            variant.write_bytes(compatible[:20] + b"jpx " + compatible[24:])
+            check(run(tool, "decode", str(variant), str(output)).returncode != 0,
+                  "JPX major brand remains unsupported")
+
         bogus = work / "bogus.jp2"
         bogus.write_bytes(b"not a jpeg 2000 stream")
         check(run(tool, "decode", str(bogus), str(work / "x.pnm")).returncode == 4,

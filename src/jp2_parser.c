@@ -5320,11 +5320,10 @@ static int qwjp2_process_input(const void *input,
                 return QW_STATUS_ERR_UNSUPPORTED;
             }
             has_jp2_brand = major_brand == QW_JP2_BRAND_JP2;
+            /* A baseline JP2 can also advertise compatibility with JPX
+             * readers. Only the major brand selects the required format. */
             for (size_t i = 8u; i < box.payload_size; i += 4u) {
                 uint32_t brand = qwjp2_read_u32(payload + i);
-                if (qwjp2_brand_is_jpx(brand)) {
-                    return QW_STATUS_ERR_UNSUPPORTED;
-                }
                 if (brand == QW_JP2_BRAND_JP2) has_jp2_brand = 1;
             }
             if (!has_jp2_brand) return QW_STATUS_ERR_UNSUPPORTED;
