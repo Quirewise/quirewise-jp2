@@ -94,7 +94,6 @@ static int test_openjpeg_zero_block_reference(void)
     };
     QwJp2MqDecoder mq;
     QwJp2Tier1Coefficient coefficients[16];
-    QwJp2Tier1Coefficient truncated[16];
 
     if (qwjp2_mq_init(&mq, payload, sizeof(payload)) != QW_JP2_MQ_OK ||
         qwjp2_t1_decode_mq_codeblock(
