@@ -28,6 +28,10 @@ endif()
 add_library(quirewise_jp2 ${QW_LIBRARY_TYPE}
     src/jp2_codec.c
     src/jp2_parser.c
+    src/jp2_boxes.c
+    src/jp2_packets.c
+    src/jp2_decode.c
+    src/jp2_validate.c
     src/jp2_packet_progression.c
     src/jp2_packet_header.c
     src/jp2_tier1_decoder.c
@@ -57,7 +61,8 @@ target_include_directories(quirewise_jp2
 # GCC/Clang (MSVC would reject the flag).
 if(NOT MSVC)
     set_source_files_properties(
-        src/jp2_parser.c src/jp2_packet_header.c src/jp2_packet_progression.c
+        src/jp2_parser.c src/jp2_boxes.c src/jp2_packets.c src/jp2_decode.c
+        src/jp2_validate.c src/jp2_packet_header.c src/jp2_packet_progression.c
         PROPERTIES COMPILE_OPTIONS "-Wno-type-limits")
 endif()
 

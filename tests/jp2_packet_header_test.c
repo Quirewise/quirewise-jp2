@@ -299,7 +299,6 @@ static int test_codeblock_header_state(void)
     static const uint8_t first_packet[] = {0xcau};
     static const uint8_t second_packet[] = {0x88u};
     static const uint8_t empty_contribution[] = {0x00u};
-    static const uint8_t unsupported_style_packet[] = {0x80u};
     static const uint8_t not_yet_included_packet[] = {0x40u};
     static const uint8_t delayed_first_packet[] = {0xc7u};
     static const uint8_t truncated_first_packet[] = {0xe2u};

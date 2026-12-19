@@ -1,0 +1,27 @@
+{
+ "schema_version": "1.0",
+ "description": "Quirewise corpus owned by quirewise-jp2.",
+ "entries": [
+  {
+   "id": "image-jp2-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "35be863c89a27755f5d6018a335558e0442a36a7d8d13ef17cfbd5945d6b1a8b",
+   "size": 412,
+   "format": "jp2",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "image provider: 32x24 JPEG 2000 with 16-bit MCT",
+   "path": "tests/data/ci/image/sample32x24.jp2",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "png",
+     "docx"
+    ]
+   }
+  }
+ ]
+}

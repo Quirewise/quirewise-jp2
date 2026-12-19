@@ -4,7 +4,7 @@
   "compliance_class": "Class 1",
   "test_codestream": "t803_profile0_p0_02.j2k",
   "reference_image": "t803_profile0_p0_02_class1.pgx",
-  "source_archive": ".tmp/quirewise-agent-evidence/M2-06/M2-02/t803-v3/T.803v3_15444-4ed4-ElecAtt-codestreams.zip",
+  "source_archive": "T.803v3_15444-4ed4-ElecAtt-codestreams.zip",
   "source_archive_sha256": "ac04b52e1fe38404912036c14f215099ea9a785f38644fbe76ae8f3d1523c86d",
   "source_members": {
     "codestream": "files/codestreams_profile0/p0_02.j2k",
