@@ -70,4 +70,4 @@ Exit codes: `0` ok, `2` usage, `4` format, `5` io, `6` resource.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
+Apache-2.0. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
