@@ -11,3 +11,4 @@ CMakeUserPresets.json
 *.dll
 __pycache__/
 .bench/*.pdb
+/.tmp-zig.pdb
